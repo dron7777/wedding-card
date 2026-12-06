@@ -269,6 +269,7 @@ body.part .cur.l,body.part .cur.r{transform:scaleX(.075)}
 #intro.out{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover;display:block}
 #music{display:block!important}
+#soundhint{position:absolute;left:0;right:0;bottom:calc(7vh + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font:500 12px Montserrat,sans-serif;letter-spacing:.25em;text-shadow:0 1px 6px rgba(0,0,0,.7);animation:nudge 1.6s ease-in-out infinite;pointer-events:none}
 #intro{height:100vh;height:100dvh}
 html{background:#1b1712}
 @media (min-width:600px){
@@ -407,7 +408,10 @@ function reveal(){if(revealed)return;revealed=true;intro.classList.add('out');do
 iv.muted=true;
 var vp0=iv.play();if(vp0&&vp0.catch)vp0.catch(function(){reveal()});
 startMusic();
-['pointerdown','touchstart','keydown','click'].forEach(function(ev){addEventListener(ev,function f(){startMusic();if(!au.paused)removeEventListener(ev,f,true)},true)});
+au.addEventListener('canplaythrough',startMusic);document.addEventListener('visibilitychange',startMusic);addEventListener('load',startMusic);
+var sh=document.createElement('div');sh.id='soundhint';sh.textContent='♪ TAP FOR SOUND';intro.appendChild(sh);
+au.addEventListener('playing',function(){mb.textContent='❚❚';sh.style.display='none'});
+['pointerdown','pointerup','touchstart','touchend','mouseup','keydown','click'].forEach(function(ev){addEventListener(ev,function f(){startMusic();if(!au.paused)removeEventListener(ev,f,true)},true)});
 iv.addEventListener('timeupdate',function(){if(iv.duration&&iv.currentTime>=iv.duration-1.0)reveal()});
 iv.addEventListener('ended',reveal);iv.addEventListener('error',reveal);
 setTimeout(reveal,30000);
